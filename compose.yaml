@@ -1,0 +1,76 @@
+# Tres servicios: la web (Laravel), la API (Express) y la base de datos (MySQL).
+# Solo la web se ve desde internet; los otros dos viven en la red interna.
+name: lunario
+
+services:
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SERVER_NAME: "${DOMAIN:-:80}"
+      APP_KEY: "${APP_KEY:?Falta APP_KEY en .env, ejecuta ./scripts/crear-env.sh}"
+      APP_URL: ${APP_URL:?Falta APP_URL en .env}
+      API_URL: http://api:4000
+    volumes:
+      - sessions:/app/storage/framework/sessions
+      - certificates:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: &logs
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: lunario
+      DB_USER: lunario
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      INVITE_CODE: ${INVITE_CODE:?Falta INVITE_CODE en .env}
+      APP_URL: ${APP_URL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    logging: *logs
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: lunario
+      MYSQL_USER: lunario
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en .env}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      # Por TCP: durante la instalación inicial MySQL solo escucha por socket.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ulunario -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    logging: *logs
+
+volumes:
+  database:
+  sessions:
+  certificates:
