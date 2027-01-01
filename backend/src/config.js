@@ -1,0 +1,24 @@
+const env = process.env;
+
+export const config = {
+  port: Number(env.PORT || 4000),
+  db: {
+    host: env.DB_HOST || '127.0.0.1',
+    port: Number(env.DB_PORT || 3306),
+    database: env.DB_NAME || 'lunario',
+    user: env.DB_USER || 'lunario',
+    password: env.DB_PASSWORD || '',
+    // Seguro solo porque la base vive en la red interna de Docker (o en tu propia
+    // máquina). Si algún día la mueves a otro servidor, usa `ssl` en su lugar.
+    allowPublicKeyRetrieval: true,
+  },
+  inviteCode: env.INVITE_CODE || '',
+  appUrl: env.APP_URL || 'http://localhost:8000',
+  smtp: {
+    host: env.SMTP_HOST || '',
+    port: Number(env.SMTP_PORT || 465),
+    user: env.SMTP_USER || '',
+    password: env.SMTP_PASSWORD || '',
+    from: env.MAIL_FROM || env.SMTP_USER || '',
+  },
+};
