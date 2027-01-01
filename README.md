@@ -46,7 +46,7 @@ cd backend && npm test
 cd frontend && npm test && php artisan test
 ```
 
-En GitHub, cada `push` corre estas pruebas y además repite el despliegue de la guía en un Ubuntu 24.04 limpio.
+En GitHub, cada `push` corre estas pruebas y además repite el despliegue de la guía en un Ubuntu 26.04 limpio.
 
 ## Detalles que conviene saber
 

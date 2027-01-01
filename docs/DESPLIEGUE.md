@@ -13,10 +13,16 @@ Internet ──▶ Nginx ──▶ PHP (Laravel) ──▶ Node (Express) ──
 
 ## Nivel 1 · Entrar al servidor
 
-En el panel de Hostinger, crea la VPS con **Ubuntu 24.04** y 2 GB de memoria o más. Copia su IP y entra:
+En el panel de Hostinger, crea la VPS con **Ubuntu 26.04** y 2 GB de memoria o más. Copia su IP y entra:
 
 ```bash
 ssh root@TU_IP
+```
+
+**Lo primero: cambia la contraseña de `root`.** La que recibiste es temporal. Elige una larga, que no uses en otro sitio, y guárdala en un gestor de contraseñas. Al escribirla no verás nada en pantalla: es normal.
+
+```bash
+passwd
 ```
 
 Actualiza el sistema y crea tu propio usuario, para no trabajar siempre como `root`:
@@ -27,7 +33,7 @@ adduser luna
 usermod -aG sudo luna
 ```
 
-**Comprobación:** cierra con `exit`, entra con `ssh luna@TU_IP` y `sudo whoami` responde `root`.
+**Comprobación:** cierra con `exit`, entra con `ssh luna@TU_IP` y `sudo whoami` responde `root`. Desde aquí, trabaja siempre como `luna`.
 
 ## Nivel 2 · Cerrar las puertas que no se usan
 
@@ -40,24 +46,24 @@ sudo ufw enable
 
 Permite OpenSSH **antes** de activar el firewall o te quedarás fuera. Si pasa, el panel de Hostinger tiene una terminal de emergencia.
 
-**Comprobación:** `sudo ufw status` muestra OpenSSH, 80 y 443.
+Ahora que `luna` funciona, impide que alguien intente entrar como `root` desde internet:
+
+```bash
+echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/00-lunario.conf
+sudo sshd -t && sudo systemctl reload ssh
+```
+
+**Comprobación:** `sudo ufw status` muestra OpenSSH, 80 y 443. Sin cerrar esta ventana, abre otra: `ssh luna@TU_IP` entra y `ssh root@TU_IP` ya no.
 
 ## Nivel 3 · Instalar las herramientas
 
-Nginx recibe las visitas, PHP mueve Laravel, MySQL guarda los datos y Composer instala las piezas de PHP:
+Nginx recibe las visitas, PHP mueve Laravel, Node mueve la API y MySQL guarda los datos. Composer y npm instalan las piezas de cada uno:
 
 ```bash
-sudo apt install -y git curl unzip nginx mysql-server composer php8.3-fpm php8.3-cli php8.3-curl php8.3-mbstring php8.3-xml php8.3-zip
+sudo apt install -y git curl unzip nginx mysql-server nodejs npm composer php-fpm php-cli php-curl php-mbstring php-xml php-zip
 ```
 
-Node mueve la API. Ubuntu trae una versión vieja, así que se agrega el repositorio de NodeSource:
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt install -y nodejs
-```
-
-**Comprobación:** `node -v` empieza con `v22`, `php -v` con `8.3`, y `http://TU_IP` muestra la bienvenida de Nginx.
+**Comprobación:** `node -v` empieza con `v22`, `php -v` con `PHP 8.5`, y `http://TU_IP` muestra la bienvenida de Nginx.
 
 ## Nivel 4 · Apuntar el dominio
 
@@ -226,7 +232,7 @@ cd backend && node --env-file=.env src/reset-password.js TU_CORREO
 
 | Síntoma | Qué revisar |
 | --- | --- |
-| Error 502 | PHP está apagado: `sudo systemctl status php8.3-fpm`. |
+| Error 502 | PHP está apagado: `sudo systemctl status php8.5-fpm`. |
 | Error 500 | Casi siempre son permisos. Repite «Dar permisos a PHP» y mira `/var/log/nginx/error.log`. |
 | «El servidor no responde» al entrar | La API está apagada: `sudo systemctl status lunario-api` y `sudo journalctl -u lunario-api -n 50`. |
 | Sale la bienvenida de Nginx | Falta borrar el sitio `default` o recargar Nginx. |

@@ -4,13 +4,13 @@ permissions:
   contents: read
 jobs:
   unidades:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.3', coverage: none }
+        with: { php-version: '8.5', coverage: none }
       - run: npm ci && npm test
         working-directory: backend
       - run: npm ci && npm test && npm run build
@@ -18,18 +18,17 @@ jobs:
       - run: composer install --no-interaction && cp .env.example .env && php artisan key:generate && php artisan test
         working-directory: frontend
   despliegue:
-    # Repite en Ubuntu 24.04 los pasos de docs/DESPLIEGUE.md, sin dominio.
-    runs-on: ubuntu-24.04
+    # Repite en Ubuntu 26.04 los pasos de docs/DESPLIEGUE.md, sin dominio.
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
       - name: Herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y nginx composer php8.3-fpm php8.3-cli php8.3-curl php8.3-mbstring php8.3-xml php8.3-zip
-          sudo ln -sf "$(which node)" /usr/bin/node
-          sudo systemctl start mysql php8.3-fpm nginx
+          sudo apt-get install -y nginx nodejs npm composer php-fpm php-cli php-curl php-mbstring php-xml php-zip
+          echo /usr/bin >> "$GITHUB_PATH"   # las versiones de Ubuntu, no las del equipo de pruebas
+          sudo systemctl start mysql nginx
+          /usr/bin/node -v; /usr/bin/php -v; ls -l /run/php/
       - name: Clonar y encender
         run: |
           sudo mkdir -p /var/www/lunario && sudo chown "$USER": /var/www/lunario

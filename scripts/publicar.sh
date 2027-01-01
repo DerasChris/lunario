@@ -6,5 +6,5 @@ cd "$(dirname "$0")/.."
 git pull --ff-only
 ./scripts/construir.sh
 sudo systemctl restart lunario-api
-sudo systemctl reload php8.3-fpm
+sudo systemctl reload "php$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')-fpm"
 echo "Versión nueva publicada."
