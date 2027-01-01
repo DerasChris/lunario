@@ -1,0 +1,19 @@
+# Mantiene la API encendida, la reinicia si falla y la arranca con el servidor.
+[Unit]
+Description=API de Lunario
+Wants=network-online.target
+After=network-online.target mysql.service
+
+[Service]
+User=USUARIO
+WorkingDirectory=/var/www/lunario/backend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --env-file=.env src/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

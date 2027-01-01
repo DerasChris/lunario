@@ -12,30 +12,22 @@ Un calendario de cumpleaños que avisa, se imprime y sabe en qué fase está la 
 
 ```
 Navegador ──HTTPS──▶ web (Laravel + Three.js) ──▶ api (Express) ──▶ db (MySQL)
-                     única puerta a internet      red interna       red interna
+                     única puerta a internet      solo local        solo local
 ```
 
 | Carpeta | Qué hay |
 | --- | --- |
 | `frontend/` | Laravel 12: páginas, sesión y puente hacia la API. El JavaScript está en `resources/js`. |
 | `backend/` | Express 5: cuentas, personas, ajustes, avisos y `.ics`. Las tablas están en `migrations/`. |
-| `scripts/` | Crear el `.env`, respaldar y restaurar. |
+| `deploy/` | Configuración de Nginx y el servicio que mantiene viva la API. |
+| `scripts/` | Crear claves y base de datos, construir, publicar, respaldar y restaurar. |
 | `docs/DESPLIEGUE.md` | **La guía para ponerlo en la VPS, paso a paso.** |
 
 Laravel no toca la base de datos. El token de la API vive en la sesión del servidor y nunca llega al navegador.
 
 ## Probarlo en tu computadora
 
-Con Docker:
-
-```bash
-./scripts/crear-env.sh
-docker compose up -d --build
-```
-
-Abre <http://localhost/registro> y usa el código de invitación que mostró el script.
-
-Sin Docker necesitas Node 22, PHP 8.2 o más nuevo, Composer y MySQL 8 con una base `lunario`. En dos terminales:
+Necesitas Node 22, PHP 8.2 o más nuevo, Composer y MySQL 8 con una base `lunario`. En dos terminales:
 
 ```bash
 cd backend && cp .env.example .env && npm install && npm run dev
@@ -54,7 +46,7 @@ cd backend && npm test
 cd frontend && npm test && php artisan test
 ```
 
-En GitHub, cada `push` corre estas pruebas y además levanta los contenedores completos.
+En GitHub, cada `push` corre estas pruebas y además repite el despliegue de la guía en un Ubuntu 24.04 limpio.
 
 ## Detalles que conviene saber
 

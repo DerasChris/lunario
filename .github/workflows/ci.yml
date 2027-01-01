@@ -4,13 +4,13 @@ permissions:
   contents: read
 jobs:
   unidades:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.4', coverage: none }
+        with: { php-version: '8.3', coverage: none }
       - run: npm ci && npm test
         working-directory: backend
       - run: npm ci && npm test && npm run build
@@ -18,20 +18,45 @@ jobs:
       - run: composer install --no-interaction && cp .env.example .env && php artisan key:generate && php artisan test
         working-directory: frontend
   despliegue:
-    # Levanta lo mismo que corre en la VPS y comprueba que responde.
-    runs-on: ubuntu-latest
+    # Repite en Ubuntu 24.04 los pasos de docs/DESPLIEGUE.md, sin dominio.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: ./scripts/crear-env.sh
-      - run: docker compose up -d --build --wait --wait-timeout 300
-      - name: La web responde y se puede crear una cuenta
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nginx composer php8.3-fpm php8.3-cli php8.3-curl php8.3-mbstring php8.3-xml php8.3-zip
+          sudo ln -sf "$(which node)" /usr/bin/node
+          sudo systemctl start mysql php8.3-fpm nginx
+      - name: Clonar y encender
+        run: |
+          sudo mkdir -p /var/www/lunario && sudo chown "$USER": /var/www/lunario
+          git clone . /var/www/lunario && cd /var/www/lunario
+          ./scripts/crear-env.sh http://localhost
+          sudo MYSQL_PWD=root ./scripts/crear-base.sh
+          ./scripts/construir.sh
+          sudo chgrp -R www-data frontend/storage frontend/bootstrap/cache frontend/.env
+          sudo chmod -R g+rwX frontend/storage frontend/bootstrap/cache
+          sudo find frontend/storage frontend/bootstrap/cache -type d -exec chmod g+s {} +
+          sudo chmod 640 frontend/.env
+          sed "s/USUARIO/$USER/" deploy/lunario-api.service | sudo tee /etc/systemd/system/lunario-api.service
+          sudo systemctl daemon-reload && sudo systemctl enable --now lunario-api
+          sed "s/TU_DOMINIO/localhost/" deploy/nginx.conf | sudo tee /etc/nginx/sites-available/lunario
+          sudo ln -s /etc/nginx/sites-available/lunario /etc/nginx/sites-enabled/lunario
+          sudo rm -f /etc/nginx/sites-enabled/default
+          sudo nginx -t && sudo systemctl reload nginx
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:4000/health
+      - name: Crear una cuenta y respaldar
+        working-directory: /var/www/lunario
         run: |
           curl -fsS -c galletas http://localhost/registro > pagina.html
           token=$(grep -oP 'name="_token" value="\K[^"]+' pagina.html)
-          invite=$(grep -oP '^INVITE_CODE=\K.*' .env)
+          invite=$(grep -oP '^INVITE_CODE=\K.*' backend/.env)
           curl -fsS -L -b galletas -c galletas http://localhost/registro \
             --data-urlencode "_token=$token" -d name=CI -d email=ci@example.com -d password=clave-de-prueba -d "invite=$invite" -o /dev/null
           curl -fsS -b galletas http://localhost/api/me | grep -q ci@example.com
-      - run: ./scripts/respaldar.sh && gzip -t respaldos/*.sql.gz
+          ./scripts/respaldar.sh && gzip -t respaldos/*.sql.gz
       - if: failure()
-        run: docker compose logs
+        run: sudo journalctl -u lunario-api -n 100 --no-pager; sudo tail -n 50 /var/log/nginx/error.log

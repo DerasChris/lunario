@@ -4,9 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
 mkdir -p respaldos
+value() { sed -n "s/^$1=//p" backend/.env; }
 file="respaldos/lunario-$(date +%F-%H%M%S).sql.gz"
 trap 'rm -f "$file.tmp"' EXIT
-docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysqldump -uroot --single-transaction lunario' | gzip > "$file.tmp"
+MYSQL_PWD="$(value DB_PASSWORD)" mysqldump -h "$(value DB_HOST)" -P "$(value DB_PORT)" -u "$(value DB_USER)" \
+  --single-transaction --no-tablespaces "$(value DB_NAME)" | gzip > "$file.tmp"
 mv "$file.tmp" "$file"
 ls -1t respaldos/lunario-*.sql.gz | tail -n +15 | xargs -r rm --
 echo "Copia guardada en $file"
