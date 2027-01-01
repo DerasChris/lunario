@@ -1,0 +1,113 @@
+/* La hoja: 66 em de ancho en horizontal. Todo en em para que escale entera. */
+.sheet {
+  --s-display: 'Abril Fatface', Georgia, serif;
+  --s-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --s-line: color-mix(in srgb, var(--s-ink) 24%, var(--s-paper));
+  --s-soft: color-mix(in srgb, var(--s-ink) 82%, var(--s-paper));
+  display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; padding: 2.2em 2.4em 1.6em;
+  background: var(--s-paper); color: var(--s-ink); font-family: var(--s-body); line-height: 1.2;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.sheet.font-redonda { --s-display: 'Fredoka Variable', sans-serif; }
+.sheet.font-manuscrita { --s-display: 'Caveat Variable', cursive; }
+.font-redonda :is(h2, h3, .num) { font-weight: 600; }
+.font-manuscrita :is(h2, h3, .num) { font-weight: 700; }
+#print-root .sheet { break-after: page; break-inside: avoid; }
+#print-root .sheet:last-child { break-after: auto; }
+.sheet .red { color: var(--s-accent); }
+
+.sheet-head { display: grid; grid-template-columns: 11em 1fr 11em; align-items: center; gap: 1em; }
+.sheet-title { text-align: center; }
+.sheet .sheet-title h2 { font: 400 4.6em/1 var(--s-display); letter-spacing: 0; }
+.sheet.font-redonda .sheet-title h2 { font-weight: 600; }
+.sheet.font-manuscrita .sheet-title h2 { font-weight: 700; }
+.sheet-title em { font-style: normal; color: var(--s-accent); }
+.custom-title { font-size: 1.35em; font-weight: 700; margin-bottom: .25em; }
+.mini { align-self: start; }
+.mini b { display: block; text-align: center; font-size: .72em; margin-bottom: .35em; }
+.mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-variant-numeric: tabular-nums; }
+.mini .mini-grid { font-size: .66em; line-height: 1.3; }
+.mini-grid i { font-style: normal; font-weight: 700; }
+
+.weekdays { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: .9em; padding-bottom: .35em; text-align: center; font-weight: 700; }
+.weekdays > span { font-size: 1.05em; }
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); border: 1px solid var(--s-line); border-width: 1px 0 0 1px; }
+.cell { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: .25em .4em .3em; border: 1px solid var(--s-line); border-width: 0 1px 1px 0; }
+.cell-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.sheet .num { font: 400 3.3em/.95 var(--s-display); font-variant-numeric: lining-nums; color: inherit; }
+.sheet.font-redonda .num { font-weight: 600; } .sheet.font-manuscrita .num { font-weight: 700; }
+.moon { overflow: visible; width: 1.7em; height: 1.7em; flex: none; margin-top: .25em; }
+.moon.small { width: 1.15em; height: 1.15em; }
+.moon-dark { fill: var(--s-ink); } .moon-lit { fill: var(--s-paper); }
+.moon-rim { fill: none; stroke: var(--s-ink); stroke-width: 1.3; }
+.names { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .15em; margin-top: .15em; }
+.name {
+  display: flex; gap: .3em; max-width: 100%; padding: .12em .4em; border-radius: .25em; font-size: 1.05em; font-weight: 700; line-height: 1.15;
+  background: color-mix(in srgb, var(--c) 15%, #fff); color: color-mix(in srgb, var(--c) 78%, #000);
+}
+.who { flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.age { font-weight: 500; }
+.note { font-size: .62em; line-height: 1.15; text-align: center; color: var(--s-soft); margin-top: auto; padding-top: .2em; }
+.red .note { color: inherit; }
+/* Con más gente en un día, la letra cede y el número también. */
+.sheet .cell[data-n='2'] .name { font-size: .88em; }
+.cell:not([data-n='0'], [data-n='1']) .who { -webkit-line-clamp: 1; }
+.sheet .cell[data-n='3'] .num { font-size: 2em; } .cell[data-n='3'] .name { font-size: .78em; }
+.sheet .cell:is([data-n='4'], [data-n='5']) .num { font-size: 1.6em; }
+.cell:is([data-n='4'], [data-n='5']) .note, .cell:is([data-n='4'], [data-n='5']) .age { display: none; }
+.cell[data-n='4'] .name { font-size: .7em; }
+.cell[data-n='5'] .names, [data-rows='6'] .cell[data-n='4'] .names { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+.cell[data-n='5'] .name, [data-rows='6'] .cell[data-n='4'] .name { font-size: .6em; padding: .1em .25em; }
+.more { font-size: .6em; }
+/* Meses de seis semanas: las casillas son más bajas. */
+.sheet [data-rows='6'] .num { font-size: 2.5em; }
+[data-rows='6'] .cell[data-n='1'] .name { font-size: .78em; line-height: 1.08; }
+[data-rows='6'] .cell[data-n='5'] .names { gap: .08em .15em; margin-top: 0; }
+[data-rows='6'] .cell[data-n='5'] .name { line-height: 1.05; }
+.sheet [data-rows='6'] .cell[data-n='2'] .num { font-size: 1.8em; } .sheet [data-rows='6'] .cell[data-n='2'] .name { font-size: .78em; }
+.sheet [data-rows='6'] .cell[data-n='3'] .num { font-size: 1.6em; } [data-rows='6'] .cell[data-n='3'] .name { font-size: .7em; }
+[data-rows='6'] .cell[data-n='3'] .note { display: none; }
+
+.sheet-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3em 2em; padding-top: .8em; min-height: 2em; }
+.phases { display: flex; flex-wrap: wrap; gap: .3em 1.5em; }
+.phases span { display: inline-flex; align-items: center; gap: .4em; font-size: .8em; }
+.phases .moon { width: 1.25em; height: 1.25em; margin: 0; }
+.custom-footer { font-size: 1.05em; font-weight: 600; }
+
+/* Año en una hoja */
+.sheet.year .sheet-title h2 { font-size: 3.2em; }
+.months { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1em 2.2em; margin-top: .6em; }
+.year.portrait .months { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 1.4em 3em; }
+.ymonth { min-height: 0; overflow: hidden; }
+.sheet .ymonth h3 { font: 400 1.35em/1.1 var(--s-display); }
+.sheet.font-redonda .ymonth h3 { font-weight: 600; } .sheet.font-manuscrita .ymonth h3 { font-weight: 700; }
+.ymonth .mini-grid { font-size: .78em; line-height: 1.22; margin-top: .2em; }
+.hit { background: var(--c); color: #fff !important; border-radius: .3em; font-weight: 700; }
+.ymonth .phases { justify-content: space-between; gap: 0; margin: .25em 0; }
+.ymonth .phases span { font-size: .68em; }
+.ymonth ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .6em; font-size: .68em; line-height: 1.25; }
+.ymonth ul.dense { font-size: .56em; grid-template-columns: 1fr 1fr 1fr; }
+.ymonth li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ymonth li b { color: color-mix(in srgb, var(--c) 82%, #000); }
+
+/* En pantalla, la misma hoja se adapta al ancho disponible. */
+.sheet.live { font-size: calc(100cqw / 66); min-height: 51em; border: 1px solid var(--line); }
+.live .num { background: none; border: 0; padding: 0; cursor: pointer; border-radius: .1em; }
+.live .num::after { content: ''; position: absolute; inset: 0; }
+.live .cell:hover:not(.vacant) { background: color-mix(in srgb, var(--s-ink) 5%, var(--s-paper)); }
+.live .name { position: relative; z-index: 1; width: 100%; border: 0; text-align: left; cursor: pointer; }
+.live .name:hover { background: color-mix(in srgb, var(--c) 28%, #fff); }
+.live .today { box-shadow: inset 0 0 0 .22em var(--s-accent); }
+.live .grid { grid-template-rows: repeat(var(--rows), minmax(7em, 1fr)); }
+@container (max-width: 760px) {
+  .sheet.live { font-size: calc(100cqw / 40); min-height: 0; padding: 1.4em 1em; }
+  .live :is(.mini, .note, .rest, .sheet-foot .phases) { display: none; }
+  .live .sheet-head { grid-template-columns: 1fr; }
+  .live .sheet-head > span { display: none; }
+  .live .grid { grid-template-rows: repeat(var(--rows), 6.2em); }
+  .live .moon { width: 1.3em; height: 1.3em; }
+  .sheet.live .grid .cell[data-n] .num { font-size: 2.4em; }
+  .sheet.live .grid .cell[data-n] .names { display: flex; flex-flow: row wrap; }
+  .sheet.live .grid .cell[data-n] .name { width: .9em; height: .9em; padding: 0; border-radius: 50%; background: var(--c); font-size: 1em; }
+  .live .name > span { display: none; }
+}
