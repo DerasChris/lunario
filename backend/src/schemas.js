@@ -60,3 +60,26 @@ export const settingsSchema = z.object({
     timezone: timezone.default('America/El_Salvador'),
   }).prefault({}),
 });
+
+// El servidor hace una petición a esta dirección, así que solo se aceptan los
+// servicios de push de los navegadores (Chrome, Firefox, Safari y Edge).
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|([a-z0-9-]+\.)*(push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com))$/;
+const endpoint = z.url().max(2000).refine((value) => {
+  const url = new URL(value);
+  return url.protocol === 'https:' && !url.port && PUSH_HOSTS.test(url.hostname);
+}, 'Este navegador usa un servicio de notificaciones que no conozco');
+
+export const subscriptionSchema = z.object({
+  endpoint,
+  keys: z.object({
+    p256dh: z.string().regex(/^[\w-]{80,120}=*$/),
+    auth: z.string().regex(/^[\w-]{16,40}=*$/),
+  }),
+});
+export const unsubscribeSchema = z.object({ endpoint: z.string().max(2000) });
+
+export const seenSchema = z.object({
+  personId: z.number().int().positive(),
+  date: z.iso.date(),
+  lead: z.number().int().min(0).max(60),
+});

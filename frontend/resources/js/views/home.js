@@ -2,6 +2,7 @@ import { h, reducedMotion } from '../dom.js';
 import { addDays, dayOfYear, longDate, MONTHS, nextBirthday } from '../lib/dates.js';
 import { illumination, phaseAt, phaseLabel } from '../lib/moon.js';
 import { openPerson } from '../person-dialog.js';
+import { reminderItems } from '../reminders.js';
 import { store, today } from '../store.js';
 
 const names = (list) => new Intl.ListFormat('es').format(list);
@@ -41,6 +42,9 @@ export function homeView(root) {
   const title = h('h1');
   const sub = h('p');
   const leaves = h('ul', { class: 'leaves' });
+  const pending = h('ul', { class: 'reminders' });
+  const pendingBox = h('section', { class: 'upcoming pending' }, h('h2', {}, 'Recordatorios'), pending);
+  const drawReminders = () => { const items = reminderItems(); pending.replaceChildren(...items); pendingBox.hidden = !items.length; };
   const sky = h('section', { class: 'sky' }, canvas,
     h('div', { class: 'sky-text' }, title, sub,
       h('button', { type: 'button', class: 'btn primary', onclick: () => openPerson({ day: now.getUTCDate(), month: now.getUTCMonth() + 1 }, draw) }, 'Agregar cumpleaños')),
@@ -71,9 +75,11 @@ export function homeView(root) {
     scene?.setPeople(store.people);
   }
 
-  root.append(sky, h('section', { class: 'upcoming' }, h('h2', {}, 'Lo que viene'), leaves));
+  root.append(sky, pendingBox, h('section', { class: 'upcoming' }, h('h2', {}, 'Lo que viene'), leaves));
   showDay(dayOfYear(now));
   draw();
+  drawReminders();
+  document.addEventListener('reminders', drawReminders);
   if (store.people.some((p) => nextBirthday(p, now).days === 0)) confetti(sky);
 
   // Three.js se descarga aparte: la página ya sirve aunque tarde o falle.
@@ -85,5 +91,5 @@ export function homeView(root) {
     })
     .catch((err) => { console.warn('Sin escena 3D:', err); sky.classList.add('no-3d'); });
 
-  return () => { gone = true; scene?.destroy(); };
+  return () => { gone = true; document.removeEventListener('reminders', drawReminders); scene?.destroy(); };
 }

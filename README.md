@@ -5,7 +5,7 @@ Un calendario de cumpleaños que avisa, se imprime y sabe en qué fase está la 
 - **Inicio**: el año como una órbita 3D. Al girarla, la Luna muestra la fase real de cada día.
 - **Calendario**: hojas que se arrancan, con los nombres en su día, santoral, feriados y fases lunares.
 - **Imprimir**: un mes, los doce o el año en una hoja. Carta, A4, tabloide, ½ oficina (10×15") y oficina (15×20").
-- **Avisos**: por correo y como calendario suscrito en el teléfono.
+- **Recordatorios**: una campana dentro de la app, notificaciones del navegador aunque esté cerrada, correo y calendario suscrito en el teléfono. Los envía un cron.
 - **Ajustes**: seis temas de color y colores libres. Sirve para cualquier año entre 1900 y 2200.
 
 ## Cómo está hecho
@@ -37,7 +37,7 @@ cd backend && cp .env.example .env && npm install && npm run dev
 cd frontend && cp .env.example .env && composer install && php artisan key:generate && npm install && npm run build && php artisan serve
 ```
 
-Antes del primer arranque, completa `DB_PASSWORD` e `INVITE_CODE` en `backend/.env`.
+Antes del primer arranque, completa `DB_PASSWORD` e `INVITE_CODE` en `backend/.env`. Para probar las notificaciones, agrega también las dos claves que muestra `node src/crear-vapid.js`, y ejecuta `npm run cron` para enviar los avisos del momento.
 
 ## Pruebas
 

@@ -11,6 +11,8 @@ case "$target" in
   *) url="https://$target" ;;
 esac
 
+command -v node > /dev/null || { echo "Falta Node: vuelve al nivel 3 de la guía." >&2; exit 1; }
+
 for file in backend/.env frontend/.env; do
   if [ -e "$file" ]; then
     echo "Ya existe $file y no lo voy a tocar: sus claves abren tu base de datos." >&2
@@ -23,7 +25,9 @@ umask 077
 sed -e "s|^APP_URL=.*|APP_URL=$url|" \
     -e "s|^INVITE_CODE=.*|INVITE_CODE=$invite|" \
     -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 24)|" \
+    -e '/^VAPID_/d' \
     backend/.env.example > backend/.env
+printf '\n%s\n' "$(node backend/src/crear-vapid.js)" >> backend/.env
 sed -e "s|^APP_ENV=.*|APP_ENV=production|" \
     -e "s|^APP_DEBUG=.*|APP_DEBUG=false|" \
     -e "s|^APP_URL=.*|APP_URL=$url|" \

@@ -21,5 +21,5 @@ Route::middleware(RequireSession::class)->group(function () {
 
     // Solo estas rutas de la API se pueden usar desde el navegador.
     Route::match(['GET', 'POST', 'PUT', 'DELETE'], '/api/{path}', [ApiProxyController::class, 'forward'])
-        ->where('path', 'me|settings|people|people/[0-9]+|feed/rotate|reminders/test');
+        ->where('path', 'me|settings|people|people/[0-9]+|feed/rotate|reminders/test|reminders/seen|push/subscribe|push/unsubscribe|push/test');
 });

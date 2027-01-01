@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { celebrationDay, daysInMonth, easter, holidays, monthGrid, nextBirthday, shiftMonth, todayIn, utc } from '../resources/js/lib/dates.js';
+import { activeReminders, celebrationDay, daysInMonth, easter, holidays, monthGrid, nextBirthday, shiftMonth, todayIn, utc } from '../resources/js/lib/dates.js';
 import { illumination, litPath, monthPhases, phaseAt } from '../resources/js/lib/moon.js';
 import { SAINTS } from '../resources/js/lib/saints.js';
 
@@ -64,4 +64,15 @@ test('hoy depende de la zona horaria', () => {
 
 test('el santoral tiene un nombre por día', () => {
   SAINTS.forEach((m, i) => assert.equal(m.length, daysInMonth(2028, i + 1), `mes ${i + 1}`));
+});
+
+test('recordatorios: aparecen a tiempo y «Listo» los quita hasta el siguiente plazo', () => {
+  const ana = { id: 1, name: 'Ana', day: 10, month: 3, year: null, remind: true };
+  const on = (day, seen = []) => activeReminders([ana], [0, 1, 7], utc(2027, 3, day), seen);
+  assert.equal(on(2).length, 0);
+  assert.equal(on(3)[0].lead, 7);
+  const seen = [{ personId: 1, date: '2027-03-10', lead: 7 }];
+  assert.equal(on(5, seen).length, 0);
+  assert.equal(on(9, seen)[0].lead, 1);
+  assert.equal(activeReminders([{ ...ana, remind: false }], [0], utc(2027, 3, 10), []).length, 0);
 });

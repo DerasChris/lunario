@@ -1,4 +1,6 @@
 import { h } from './dom.js';
+import { registerWorker } from './push.js';
+import { setupBell } from './reminders.js';
 import { load, store } from './store.js';
 import { applyTheme } from './theme.js';
 import { calendarView } from './views/calendar.js';
@@ -28,6 +30,8 @@ try {
   applyTheme(store.settings.theme);
   addEventListener('hashchange', render);
   render();
+  setupBell();
+  registerWorker();
 } catch (err) {
   root.replaceChildren(h('div', { class: 'empty' }, h('p', {}, err.message),
     h('button', { class: 'btn primary', onclick: () => location.reload() }, 'Reintentar')));

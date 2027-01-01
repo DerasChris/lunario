@@ -5,8 +5,9 @@ import { DUMMY_HASH, hashPassword, issueToken, requireUser, revokeToken, sameSec
 import { config } from './config.js';
 import { query } from './db.js';
 import { buildIcs } from './ics.js';
-import { mailEnabled, sendTestMail } from './reminders.js';
-import { loginSchema, personSchema, registerSchema, settingsSchema } from './schemas.js';
+import { pushEnabled, removeSubscription, saveSubscription, sendPush } from './push.js';
+import { lastCron, logReminder, mailEnabled, seenReminders, sendTestMail } from './reminders.js';
+import { loginSchema, personSchema, registerSchema, seenSchema, settingsSchema, subscriptionSchema, unsubscribeSchema } from './schemas.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -65,7 +66,17 @@ app.post('/auth/logout', async (req, res) => {
 
 app.get('/me', async (req, res) => {
   const { name, email, feed_token, settings, id } = req.user;
-  res.json({ name, email, feedToken: feed_token, mailEnabled, settings: settingsSchema.parse(settings), people: await listPeople(id) });
+  res.json({
+    name,
+    email,
+    feedToken: feed_token,
+    mailEnabled,
+    pushKey: pushEnabled ? config.vapid.publicKey : null,
+    lastCron: await lastCron(),
+    settings: settingsSchema.parse(settings),
+    people: await listPeople(id),
+    seen: (await seenReminders(id)).map(({ lead_days: lead, ...s }) => ({ ...s, lead })),
+  });
 });
 
 app.put('/settings', async (req, res) => {
@@ -89,6 +100,31 @@ app.post('/reminders/test', async (req, res) => {
     console.error('Correo de prueba:', err.message);
     res.status(502).json({ error: 'El servidor de correo rechazó el envío. Revisa los datos SMTP.' });
   }
+});
+
+app.post('/reminders/seen', async (req, res) => {
+  const { personId, date, lead } = seenSchema.parse(req.body);
+  if (!(await getPerson(personId, req.user.id))) return res.status(404).json({ error: 'Esa persona ya no está en la lista.' });
+  await logReminder(personId, date, lead, 'seen');
+  res.status(204).end();
+});
+
+// ── Notificaciones del navegador ────────────────────────
+app.post('/push/subscribe', async (req, res) => {
+  if (!pushEnabled) return res.status(409).json({ error: 'El servidor todavía no tiene claves VAPID.' });
+  await saveSubscription(req.user.id, subscriptionSchema.parse(req.body));
+  res.status(204).end();
+});
+
+app.post('/push/unsubscribe', async (req, res) => {
+  await removeSubscription(req.user.id, unsubscribeSchema.parse(req.body).endpoint);
+  res.status(204).end();
+});
+
+app.post('/push/test', async (req, res) => {
+  const sent = await sendPush(req.user.id, { title: 'Las notificaciones funcionan', body: 'Así te avisará Lunario de cada cumpleaños.', tag: 'prueba' });
+  if (!sent) return res.status(502).json({ error: 'No se pudo enviar. Desactiva las notificaciones en este navegador y actívalas de nuevo.' });
+  res.json({ sent });
 });
 
 const columns = ['name', 'day', 'month', 'year', 'category', 'color', 'notes', 'remind'];

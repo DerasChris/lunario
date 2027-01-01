@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",
+    "cron": "node --env-file=.env src/cron.js",
     "migrate": "node --env-file-if-exists=.env src/migrate.js",
     "test": "node --test"
   },
@@ -16,6 +17,7 @@
     "express": "^5.3.0",
     "mysql2": "^3.27.0",
     "nodemailer": "^11.4.1",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   }
 }

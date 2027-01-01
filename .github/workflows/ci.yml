@@ -6,8 +6,8 @@ jobs:
   unidades:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', coverage: none }
@@ -21,8 +21,8 @@ jobs:
     # Repite en Ubuntu 24.04 los pasos de docs/DESPLIEGUE.md, sin dominio.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Herramientas
         run: |
@@ -57,6 +57,9 @@ jobs:
           curl -fsS -L -b galletas -c galletas http://localhost/registro \
             --data-urlencode "_token=$token" -d name=CI -d email=ci@example.com -d password=clave-de-prueba -d "invite=$invite" -o /dev/null
           curl -fsS -b galletas http://localhost/api/me | grep -q ci@example.com
+          (cd backend && node --env-file=.env src/cron.js)
+          curl -fsS -b galletas http://localhost/api/me | grep -qE '"lastCron":"[0-9]'
+          curl -fsS -b galletas http://localhost/api/me | grep -qE '"pushKey":"B'
           ./scripts/respaldar.sh && gzip -t respaldos/*.sql.gz
       - if: failure()
         run: sudo journalctl -u lunario-api -n 100 --no-pager; sudo tail -n 50 /var/log/nginx/error.log

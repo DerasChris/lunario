@@ -69,3 +69,15 @@ export function holidays(year, month, country) {
   }
   return out;
 }
+
+/** Recordatorios activos hoy y sin marcar como vistos. Misma regla que usa el cron. */
+export function activeReminders(people, daysBefore, today, seen) {
+  return people.filter((p) => p.remind).flatMap((p) => {
+    const next = nextBirthday(p, today);
+    const lead = daysBefore.filter((d) => d >= next.days).sort((a, b) => a - b)[0];
+    if (lead === undefined) return [];
+    const date = next.date.toISOString().slice(0, 10);
+    const done = seen.some((s) => s.personId === p.id && s.date === date && s.lead <= lead);
+    return done ? [] : [{ p, next, date, lead }];
+  }).sort((a, b) => a.next.days - b.next.days);
+}

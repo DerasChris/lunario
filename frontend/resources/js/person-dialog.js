@@ -40,6 +40,7 @@ export function openPerson(draft, onDone) {
   dialog.showModal();
   if (!p.id) form.elements.name.focus();
 
+  const done = () => { onDone(); document.dispatchEvent(new Event('reminders')); };
   const fail = (err) => { error.textContent = err.message; error.hidden = false; };
 
   async function submit(e) {
@@ -54,7 +55,7 @@ export function openPerson(draft, onDone) {
       });
       dialog.close();
       toast(`${saved.name} ya está en el calendario`);
-      onDone();
+      done();
     } catch (err) { fail(err); } finally { button.disabled = false; }
   }
 
@@ -62,11 +63,11 @@ export function openPerson(draft, onDone) {
     try {
       await removePerson(p.id);
       dialog.close();
-      onDone();
+      done();
       const { id, ...copy } = p;
       toast(`Quitaste a ${p.name}`, {
         label: 'Deshacer',
-        run: () => savePerson(copy).then(onDone, (err) => toast(err.message)),
+        run: () => savePerson(copy).then(done, (err) => toast(err.message)),
       });
     } catch (err) { fail(err); }
   }

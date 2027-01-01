@@ -149,9 +149,30 @@ grep INVITE_CODE /var/www/lunario/backend/.env
 
 **Comprobación:** agrega un cumpleaños y míralo girar alrededor de la Luna.
 
-## Nivel 7 · Avisos por correo y respaldos
+## Nivel 7 · Avisos y respaldos
 
-Edita el archivo con `nano /var/www/lunario/backend/.env` y completa los datos de tu correo. Con un buzón de Hostinger:
+**Programar el cron.** Cada 15 minutos revisa si toca avisar de algún cumpleaños, y cada noche guarda un respaldo. Abre el editor:
+
+```bash
+crontab -e
+```
+
+Agrega estas dos líneas al final y guarda:
+
+```cron
+*/15 * * * * cd /var/www/lunario/backend && /usr/bin/node --env-file=.env src/cron.js >> $HOME/avisos.log 2>&1
+0 3 * * * /var/www/lunario/scripts/respaldar.sh >> $HOME/respaldos.log 2>&1
+```
+
+Para no esperar, ejecútalo una vez a mano:
+
+```bash
+cd /var/www/lunario/backend && node --env-file=.env src/cron.js
+```
+
+**Activar las notificaciones del navegador.** En *Ajustes → En este navegador*, pulsa «Activar notificaciones» y acepta el permiso. Hazlo en cada dispositivo donde quieras recibirlas. Necesitan HTTPS. En iPhone, primero abre Lunario en Safari, elige *Compartir → Agregar a inicio* y ábrelo desde ese ícono.
+
+**Avisos por correo (opcional).** Edita el archivo con `nano /var/www/lunario/backend/.env`. Con un buzón de Hostinger:
 
 ```ini
 SMTP_HOST=smtp.hostinger.com
@@ -167,13 +188,7 @@ Aplica los cambios:
 sudo systemctl restart lunario-api
 ```
 
-Programa un respaldo cada noche: ejecuta `crontab -e` y agrega esta línea al final.
-
-```cron
-0 3 * * * /var/www/lunario/scripts/respaldar.sh >> $HOME/respaldos.log 2>&1
-```
-
-**Comprobación:** en *Ajustes → Avisos*, «Enviar correo de prueba» llega a tu bandeja, y `./scripts/respaldar.sh` crea un archivo en `respaldos/`. Baja una copia a tu computadora de vez en cuando: si se pierde la VPS, se pierden los respaldos que viven en ella.
+**Comprobación:** Ajustes dice que el servidor revisó los avisos hace pocos minutos, «Enviar notificación de prueba» aparece en tu pantalla, y `./scripts/respaldar.sh` crea un archivo en `respaldos/`. Baja una copia a tu computadora de vez en cuando: si se pierde la VPS, se pierden los respaldos que viven en ella.
 
 ---
 
@@ -192,6 +207,7 @@ Todos estos comandos se ejecutan en `/var/www/lunario`.
 ```bash
 sudo journalctl -u lunario-api -f
 sudo tail -f /var/log/nginx/error.log
+tail ~/avisos.log
 ```
 
 **Olvidé la contraseña**
@@ -217,4 +233,6 @@ cd backend && node --env-file=.env src/reset-password.js TU_CORREO
 | Certbot no da el certificado | El dominio aún no apunta a la VPS o el puerto 80 está cerrado. |
 | `Access denied` en la API | Repite `sudo ./scripts/crear-base.sh` y reinicia la API. |
 | Cambié `frontend/.env` y no pasa nada | Laravel guarda su configuración: ejecuta `php artisan config:cache` dentro de `frontend/`. |
+| Ajustes dice que el cron no corre | Revisa `crontab -l` y `~/avisos.log`. |
+| No llegan notificaciones | Prueba el botón de Ajustes. Si falla, desactívalas y actívalas de nuevo. Revisa también que el sistema no esté en «No molestar». |
 | No llegan correos | Usa el botón de prueba y mira el registro de la API. |

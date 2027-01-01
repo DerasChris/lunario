@@ -1,7 +1,7 @@
 import { toast } from './dom.js';
 import { todayIn } from './lib/dates.js';
 
-export const store = { user: null, people: [], settings: null, cursor: { year: 2027, month: 1 } };
+export const store = { user: null, people: [], seen: [], settings: null, cursor: { year: 2027, month: 1 } };
 export const today = () => todayIn(store.settings.reminders.timezone);
 
 export async function api(method, path, body) {
@@ -27,8 +27,8 @@ export async function api(method, path, body) {
 }
 
 export async function load() {
-  const { settings, people, ...user } = await api('GET', 'me');
-  Object.assign(store, { user, people, settings });
+  const { settings, people, seen, ...user } = await api('GET', 'me');
+  Object.assign(store, { user, people, seen, settings });
   const t = today();
   store.cursor = { year: t.getUTCFullYear(), month: t.getUTCMonth() + 1 };
 }

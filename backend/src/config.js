@@ -15,6 +15,12 @@ export const config = {
   },
   inviteCode: env.INVITE_CODE || '',
   appUrl: env.APP_URL || 'http://localhost:8000',
+  vapid: {
+    // Los servicios de push piden un contacto: la web del servidor o un correo.
+    subject: env.APP_URL?.startsWith('https://') ? env.APP_URL : 'mailto:lunario@example.com',
+    publicKey: env.VAPID_PUBLIC_KEY || '',
+    privateKey: env.VAPID_PRIVATE_KEY || '',
+  },
   smtp: {
     host: env.SMTP_HOST || '',
     port: Number(env.SMTP_PORT || 465),
